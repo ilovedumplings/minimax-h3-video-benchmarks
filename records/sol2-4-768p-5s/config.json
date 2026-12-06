@@ -1,0 +1,61 @@
+{
+  "cmd": [
+    "sglang",
+    "serve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "<PORT>",
+    "--strict-ports",
+    "true",
+    "--warmup-mode",
+    "off",
+    "--model-path",
+    "./models/MiniMax-H3",
+    "--model-variant=fl2va",
+    "--num-gpus=8",
+    "--tp-size=1",
+    "--ulysses-degree=8",
+    "--performance-mode=speed",
+    "--output-path=./outputs",
+    "--minimax-h3-adaln-online",
+    "true",
+    "--minimax-h3-adaln-host-cache-gb",
+    "8",
+    "--minimax-h3-adaln-plan-width",
+    "3",
+    "--enable-torch-compile",
+    "--enable-metrics",
+    "--attention-backend=sol_attn",
+    "--component-attention-backends=text_encoder=torch_sdpa,audio_vae=torch_sdpa,video_vae=torch_sdpa",
+    "--attention-backend-config",
+    "{\"dense_steps\":2,\"dense_layers\":\"\",\"dense_backend\":\"sage_attn\"}",
+    "--minimax-h3-mlp-quantization",
+    "mxfp8"
+  ],
+  "cache_dit_request": "on",
+  "active_lora": {
+    "transformer": [
+      {
+        "nickname": "h3-fl2v-v1-4",
+        "nicknames": [
+          "h3-fl2v-v1-4"
+        ],
+        "path": "./models/MiniMax-H3-lora/minimax_h3_fl2v_turbo_4step_v1.0_768p_bf16.safetensors",
+        "merged": false,
+        "mode": "unmerged",
+        "strength": 1.0,
+        "strengths": [
+          1.0
+        ]
+      }
+    ]
+  },
+  "server_info": {
+    "model_path": "./models/MiniMax-H3",
+    "served_model_name": "./models/MiniMax-H3",
+    "tp_size": 1,
+    "dp_size": 1,
+    "version": "0.5.23"
+  }
+}

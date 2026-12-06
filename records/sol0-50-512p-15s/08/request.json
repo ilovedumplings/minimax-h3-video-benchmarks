@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 15,
+  "target": {
+    "short_edge": 512,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 15
+  },
+  "num_inference_steps": 50,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 12.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "自然风光长镜头，低机位看高山草甸，一阵风从远坡吹来，草浪朝镜头推进，远处云影缓慢移过山脊。声音由远到近，草叶摩擦逐渐清晰，风过去后露出远处小溪的轻响。"
+}

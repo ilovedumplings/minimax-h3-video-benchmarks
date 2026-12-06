@@ -1,1 +1,69 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiniMax-H3 视频报告</title><main style="max-width:900px;margin:36px auto;padding:0 16px;font-family:system-ui"><h1>MiniMax-H3 视频报告</h1><p>正在发布完整报告。当前样片为「动漫 · 云轨邮车」，768p · 5 秒，FA 原始 BF16 基线。</p><video src="https://github.com/ilovedumplings/minimax-h3-video-benchmarks/releases/download/videos-768p-5s-v1/fa-zh50-768p-5s--p01.mp4" controls playsinline preload="metadata" style="width:100%"></video><p><a href="records/fa-zh50-768p-5s/config.json">config.json</a> <a href="records/fa-zh50-768p-5s/01/request.json">request.json</a> <a href="records/fa-zh50-768p-5s/01/performance.json">performance.json</a></p></main></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>if (location.pathname.endsWith('/')) location.replace(new URL('同题视频对比.html' + location.search + location.hash, location.href));</script><meta name="viewport" content="width=device-width, initial-scale=1"><title>MiniMax-H3 正式版视频报告</title><style>
+*{box-sizing:border-box}body{background:#f3f6f5;color:#18363c;font:16px/1.55 system-ui,sans-serif;margin:0}main{max-width:1360px;margin:auto;padding:36px 4vw}h1{font-size:clamp(28px,4vw,46px);margin:0}.sub,small{color:#54696c}.card,dialog{background:white;border:1px solid #d3e1de;border-radius:12px;padding:18px;margin:16px 0}dialog{margin:auto;width:min(1100px,94vw);max-height:90vh}dialog::backdrop{background:#153438a8}label{margin-right:12px;display:inline-block}button,select{font:inherit;color:#175956;border:1px solid #b6ceca;background:white;border-radius:6px;padding:4px 8px}button{cursor:pointer}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:left;border-bottom:1px solid #dfebe8;white-space:nowrap}th{background:#edf5f2}.scroll{overflow:auto}.red{color:#b21a2e;font-weight:750}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}video{width:100%;background:#18282b}pre{white-space:pre-wrap}button:focus-visible,a:focus-visible{outline:3px solid teal}
+.compareLink{color:#175956;font-weight:650;text-underline-offset:.2em}
+</style><main><h1>MiniMax-H3 正式版视频报告</h1><p class="sub">FL2VA · 8 张 GPU · 16:9 · 5 秒与 15 秒 · 种子 42</p><p><a class="compareLink" href="同题视频对比.html">打开同题视频对比页 →</a></p><section class="card"><h2 id="familyTitle">基线参数 (FA 原始 BF16 · TP2 × Ulysses4 · 无 LoRA 50 步)</h2><p>去噪主干在首条请求中选用 FA。文本编码器记录了 FA 和 Torch SDPA，视频与音频 VAE 均选用 Torch SDPA。</p><details><summary>核对注意力后端的日志与镜像实现</summary><pre>[12-06 16:36:31] Attention backends for text_encoder: torch_sdpa, fa
+[12-06 16:36:44] Attention backends for audio_vae: torch_sdpa
+[12-06 16:36:47] Attention backends for video_vae: torch_sdpa
+[12-06 16:36:48] Using torch_sdpa attention backend
+[12-06 16:37:45] [MiniMaxH3DenoisingStage] started...
+[12-06 16:37:45] Using fa attention backend</pre><p>FA 基线实例使用 <code>--attention-backend=fa</code>。镜像中 <code>models/dits/minimax_h3.py</code> 的 <code>_resolve_attention_backend_once</code> 在首次前向计算中解析并绑定主干后端。FL2VA 的每个注意力头为 128 维。<code>platforms/cuda.py</code> 为显式指定 FA 的 SM120、BF16、128 维组合选择 CuTe FA4。以上运行日志记录的是后端选择。</p></details><details><summary>查看本组提示词与声音设计</summary><ol><li><strong>动漫 · 云轨邮车</strong><p>手绘赛璐璐动画，清晨的云海车站，一辆薄荷绿邮车沿高架轨道驶过镜头，车窗里的信封随风翻动。镜头平稳侧移。音轨轻快，小铃只在车头经过时清脆响两下，车轮有节奏地掠过轨缝，风声随车远去而渐弱。</p></li><li><strong>动漫 · 雨巷纸鱼</strong><p>水彩动画的蓝紫色雨巷，屋檐滴水，一条折纸金鱼在小水洼间跳跃，镜头贴着水面跟随。细雨一直轻响，纸鱼腾身时传来纸张轻颤，每次落水都有一个清楚的小水花声，背景是稀疏柔和的八音盒音色。</p></li><li><strong>人物 · 排字工的手</strong><p>写实纪录片近景，一位老排字工在木窗旁拾起铅字，放进字盘，指腹轻轻推齐。侧光照亮金属边缘，镜头缓慢靠近。安静作坊里，铅字碰撞的细响与手指动作同步，远处传来模糊街声，只保留现场声。</p></li><li><strong>人物 · 排练室踢踏舞</strong><p>黑白摄影风格的排练室，一名踢踏舞者在木地板上做一小段交替脚跟、脚尖的步法。低机位固定，双脚始终同框。鞋底铁片落地发出轻重不同的节拍，夹着换步摩擦和自然呼吸，空房间带短促回声。</p></li><li><strong>动物 · 水獭翻石</strong><p>自然纪录片，溪畔一只水獭用前爪翻动浅水里的圆石，露出湿润的胡须，镜头在岸边跟焦。缓慢流水作底声，前爪拨水时细小的泼溅贴着动作，石块落回溪底传来低而闷的碰响。</p></li><li><strong>动物 · 啄木鸟敲树</strong><p>清晨林地，一只斑啄木鸟贴在树干上，短促地敲一串，停住侧头倾听。长焦机位稳定，树皮碎屑从喙下掉落。每次啄击都对应干脆的木质敲声，停顿时只剩远处细小鸟鸣和树叶沙沙声。</p></li><li><strong>风景 · 海蚀洞潮声</strong><p>写实海岸风景，镜头从海蚀洞阴影里看向晨光，潮水涌过黑色礁石，在前景散成白沫再退去。开阔的低频海浪随水面上升，泡沫退去时变成细密沙响，洞壁留着短短的天然回声。</p></li><li><strong>风景 · 风过高山草甸</strong><p>自然风光长镜头，低机位看高山草甸，一阵风从远坡吹来，草浪朝镜头推进，远处云影缓慢移过山脊。声音由远到近，草叶摩擦逐渐清晰，风过去后露出远处小溪的轻响。</p></li><li><strong>武侠 · 竹林收剑</strong><p>水墨武侠电影，一名青衣剑客在晨雾竹林中静立，缓缓收剑入鞘，一片竹叶掠过前景。镜头由腰间轻移到衣袖。竹林有风，衣袖轻响，剑身滑入时一声细长金属摩擦，护手触鞘口时清脆一扣，远处只留低低的箫音。</p></li><li><strong>武侠 · 细雨渡口</strong><p>写意武侠电影，戴斗笠的行客自青石渡口轻轻跃上停泊的木舟，船身一晃，水纹推开，镜头在岸边平稳跟随。细雨作底，双脚落在船板上是一声沉实的木响，船身摇动带出吱呀声与两侧拍水声，远处一记古琴泛音缓缓消散。</p></li></ol></details><h3>基线视频生成示例</h3><div id="trialSpecs"></div><p><label>同一提示词 <select id="trialPrompt"></select></label><button id="viewTrial">并排查看四种规格</button></p></section>
+<h2>配置与服务端耗时</h2><p>耗时单位为秒，仅汇总已同步的正式请求。红色标出筛选范围内同分辨率、同时长的已完成非 FA 批次中最低的流水线均值和最小值。</p><p>本轮包含 9 套非 FA 启动配置。视频按提示词分组，可与 FA 基线对照观看。</p><div id="filters"></div><div class="scroll card"><table><thead><tr><th>配置</th><th>量化</th><th>流水线均值</th><th>最短</th><th>最长</th><th>去噪均值</th><th>解码均值</th><th>八卡功率 · 均值 / 峰值</th><th>详情</th></tr></thead><tbody id="table"></tbody></table></div><dialog id="modal"><button onclick="modal.close()">关闭</button><section id="detail"></section></dialog></main><script src="data-v2.js"></script><script>
+const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,fmt=x=>Number.isFinite(x)?x.toFixed(3):'—';
+const trialTitles=["动漫 · 云轨邮车", "动漫 · 雨巷纸鱼", "人物 · 排字工的手", "人物 · 排练室踢踏舞", "动物 · 水獭翻石", "动物 · 啄木鸟敲树", "风景 · 海蚀洞潮声", "风景 · 风过高山草甸", "武侠 · 竹林收剑", "武侠 · 细雨渡口"];for(let i=1;i<=10;i++)$('trialPrompt').add(new Option(i+' · '+trialTitles[i-1],i));
+const filterKeys=['edge','seconds','backend','lora'];let shown=[];
+const subblockRetests = new Set(['sub0qkv-4', 'sub0qkv-4-512']);
+function measuredCase(original) {
+  const retested = subblockRetests.has(original.id);
+  const current = retested && window.H3SUBZH?.cases?.find(c => c.id === original.id);
+  if (current?.rows?.length) {
+    return {...current, formalPower: window.H3SUBZH.formalPower?.[original.id]};
+  }
+  return {...original, legacyPrompts: retested, formalPower: window.H3FORMALPOWER?.[original.id]};
+}
+function caption(c){return c.label+(c.legacyPrompts?' · 旧提示词':'')}
+const faSpecs=[[512,5],[512,15],[768,5],[768,15]];
+function currentBaseline(){
+  return faSpecs.map(([edge,seconds])=>window.H3FAZH?.cases?.find(c=>c.edge===edge&&c.seconds===seconds) || {
+    id:'fa-zh50-'+edge+'p-'+seconds+'s',label:'FA · 原始 BF16 · TP2 × Ulysses4 · 无 LoRA 50 步 · 同题中文基线',
+    edge,seconds,backend:'FA',lora:'none',launch:'bf16',steps:50,quant:'BF16',rows:[]
+  });
+}
+function draw(){let d=window.H3DATA;if(!d)return;
+const scope=[...d.cases,...(window.H3SUBZH?.cases||[])].map(measuredCase),family=currentBaseline(),cases=[...family,...scope];
+if(!$('filters').children.length)filterKeys.forEach((k,i)=>{let l=document.createElement('label');l.textContent=['分辨率 ','视频时长（秒） ','后端 ','LoRA '][i];let s=document.createElement('select');s.id='f'+k;s.add(new Option('全部',''));[...new Set(cases.map(c=>c[k]))].forEach(v=>s.add(new Option(v,v)));s.onchange=draw;l.append(s);$('filters').append(l)});
+shown=cases.filter(c=>filterKeys.every(k=>!$('f'+k).value||String(c[k])===$('f'+k).value));
+$('trialSpecs').innerHTML=family.map(c=>'<button data-trial="'+esc(c.id)+'">'+c.edge+'p · '+c.seconds+' 秒</button>').join(' ');
+$('trialSpecs').onclick=e=>{const c=family.find(x=>x.id===e.target.dataset.trial);if(c)show('<h2>'+c.edge+'p · '+c.seconds+' 秒</h2><div class="grid">'+(c.rows.map(r=>card(c,r)).join('')||'等待首条正式视频完成')+'</div>')};
+$('viewTrial').onclick=()=>{let i=+$('trialPrompt').value;show('<h2>四种规格 · 正式提示词 '+i+'</h2><div class="grid">'+family.map(c=>{let r=c.rows.find(x=>x.i===i);return r?card(c,r):'<article class="card">'+c.edge+'p · '+c.seconds+' 秒 · 等待同步</article>'}).join('')+'</div>')};const metrics=c=>{let a=c.rows.map(r=>r.s);return a.length?[avg(a),Math.min(...a),Math.max(...a),avg(c.rows.map(r=>r.d)),avg(c.rows.map(r=>r.stages.filter(z=>z.name.includes('DecodingStage')).reduce((s,z)=>s+z.duration_ms/1000,0)))]:Array(5).fill(null)};
+const rowsMetrics=new Map(shown.map(c=>[c.id,metrics(c)])), fastest=new Map();
+for(const c of shown){
+  if(c.launch==='bf16'||c.rows.length!==10)continue;
+  const key=c.edge+'-'+c.seconds, pair=fastest.get(key)||[Infinity,Infinity], m=rowsMetrics.get(c.id);
+  fastest.set(key,[Math.min(pair[0],m[0]),Math.min(pair[1],m[1])]);
+}
+$('table').innerHTML=shown.map(c=>{let m=rowsMetrics.get(c.id),mins=fastest.get(c.edge+'-'+c.seconds);return '<tr><td>'+c.edge+'p · '+c.seconds+' 秒 · '+esc(caption(c))+'</td><td>'+esc(c.quant)+'</td>'+m.map((v,i)=>'<td class="'+(i<2&&c.launch!=='bf16'&&c.rows.length===10&&v===mins?.[i]?'red':'')+'">'+fmt(v)+'</td>').join('')+'<td>'+powerField(c)+'</td><td><button data-id="'+c.id+'">查看</button></td></tr>'}).join('');}
+function card(c,r){let stage=r.stages.map(z=>z.name+'  '+fmt(z.duration_ms/1000)+' 秒').join('\n'),step=r.steps.map((v,i)=>'第 '+(i+1)+' 步  '+fmt(v/1000)+' 秒').join('\n');return '<article class="card"><strong>'+c.edge+'p · '+c.seconds+' 秒 · '+esc(caption(c))+'</strong><p>'+r.i+' · '+(!c.legacyPrompts?esc(trialTitles[r.i-1])+' · ':'')+esc(r.p)+'</p><video controls preload="none" src="'+esc(r.video)+'"></video><p>播放 '+fmt(r.dur)+' 秒 · 流水线 '+fmt(r.s)+' 秒 · 去噪 '+fmt(r.d)+' 秒</p><details><summary>流水线阶段与逐步去噪耗时</summary><pre>'+esc(stage+'\n\n'+step)+'</pre><a href="'+esc(r.evidence)+'">原始计时回执</a></details></article>'}
+function show(html){$('detail').innerHTML=html;$('modal').showModal()}
+$('table').onclick=e=>{let c=shown.find(c=>c.id===e.target.dataset.id);if(c)show('<h2>'+esc(caption(c))+'</h2><details><summary>请求参数</summary><pre>'+esc(c.request?JSON.stringify(c.request,null,2):'等待请求参数同步')+'</pre></details><div class="grid">'+(c.rows.map(r=>card(c,r)).join('')||'等待正式请求完成')+'</div>')};
+$('modal').onclose=()=>{$('detail').replaceChildren()};
+</script><script src="power/formal.js"></script><script src="fa-zh-50.js"></script><script src="sub0qkv-zh4.js"></script><script>
+function powerField(c){
+  const a=c.launch==='bf16'?window.H3FAZH?.formalPower?.[c.id]:c.formalPower;
+  return a?.[0]>0?a[1]+' / '+a[2]+' W':'—';
+}
+function watchResults(file, key) {
+  const data = window[key];
+  if (data?.run?.state === '全部完成' && data.cases.every(c => c.rows.length === 10 && data.formalPower?.[c.id]?.[0] === 10)) return;
+  setTimeout(() => {
+    const script = document.createElement('script');
+    script.src = file + '?v=' + Date.now();
+    script.onload = () => { script.remove(); draw(); watchResults(file, key); };
+    script.onerror = () => { script.remove(); watchResults(file, key); };
+    document.body.append(script);
+  }, 6000);
+}
+draw();
+watchResults('fa-zh-50.js', 'H3FAZH');
+watchResults('sub0qkv-zh4.js', 'H3SUBZH');
+</script>
+</html>

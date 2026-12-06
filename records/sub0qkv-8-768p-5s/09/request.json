@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 5,
+  "target": {
+    "short_edge": 768,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 5
+  },
+  "num_inference_steps": 8,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 6.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "水墨武侠电影，一名青衣剑客在晨雾竹林中静立，缓缓收剑入鞘，一片竹叶掠过前景。镜头由腰间轻移到衣袖。竹林有风，衣袖轻响，剑身滑入时一声细长金属摩擦，护手触鞘口时清脆一扣，远处只留低低的箫音。"
+}

@@ -1,0 +1,33 @@
+{
+  "cmd": [
+    "sglang",
+    "serve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "<PORT>",
+    "--strict-ports",
+    "true",
+    "--model-path",
+    "./models/MiniMax-H3",
+    "--model-variant=fl2va",
+    "--attention-backend=fa",
+    "--num-gpus=8",
+    "--tp-size=2",
+    "--ulysses-degree=4",
+    "--performance-mode=speed",
+    "--warmup-mode",
+    "off",
+    "--enable-metrics",
+    "--output-path=./outputs"
+  ],
+  "cache_dit_request": "on",
+  "active_lora": {},
+  "server_info": {
+    "model_path": "./models/MiniMax-H3",
+    "served_model_name": "./models/MiniMax-H3",
+    "tp_size": 2,
+    "dp_size": 1,
+    "version": "0.5.23"
+  }
+}

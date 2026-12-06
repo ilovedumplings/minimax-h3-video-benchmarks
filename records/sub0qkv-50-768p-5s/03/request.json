@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 5,
+  "target": {
+    "short_edge": 768,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 5
+  },
+  "num_inference_steps": 50,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 12.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "写实纪录片近景，一位老排字工在木窗旁拾起铅字，放进字盘，指腹轻轻推齐。侧光照亮金属边缘，镜头缓慢靠近。安静作坊里，铅字碰撞的细响与手指动作同步，远处传来模糊街声，只保留现场声。"
+}

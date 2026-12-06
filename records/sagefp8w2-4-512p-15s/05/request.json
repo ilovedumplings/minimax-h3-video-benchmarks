@@ -1,0 +1,20 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 15,
+  "target": {
+    "short_edge": 512,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 15
+  },
+  "num_inference_steps": 4,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 6.0,
+  "audio_flow_shift": 3.0,
+  "enhance_prompt": false,
+  "profile": false,
+  "enable_cache_dit": false,
+  "prompt": "自然纪录片，溪畔一只水獭用前爪翻动浅水里的圆石，露出湿润的胡须，镜头在岸边跟焦。缓慢流水作底声，前爪拨水时细小的泼溅贴着动作，石块落回溪底传来低而闷的碰响。"
+}

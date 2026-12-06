@@ -1,0 +1,101 @@
+{
+  "timestamp": "2026-12-04T14:01:08.638986+00:00",
+  "tag": "server_perf_dump",
+  "total_duration_ms": 10304.83009503223,
+  "steps": [
+    {
+      "name": "InputValidationStage",
+      "duration_ms": 0.038117868825793266
+    },
+    {
+      "name": "MiniMaxH3PartitionAdmissionStage",
+      "duration_ms": 0.023786909878253937
+    },
+    {
+      "name": "MiniMaxH3TextEncodingStage",
+      "duration_ms": 6.570752942934632
+    },
+    {
+      "name": "MiniMaxH3VisualEncodingStage",
+      "duration_ms": 0.024830922484397888
+    },
+    {
+      "name": "MiniMaxH3AudioEncodingStage",
+      "duration_ms": 0.01896405592560768
+    },
+    {
+      "name": "MiniMaxH3LatentPreparationStage",
+      "duration_ms": 20.91745100915432
+    },
+    {
+      "name": "MiniMaxH3TimestepPreparationStage",
+      "duration_ms": 0.1854791771620512
+    },
+    {
+      "name": "MiniMaxH3DenoisingStage",
+      "duration_ms": 7996.14669312723
+    },
+    {
+      "name": "MiniMaxH3DecodingStage",
+      "duration_ms": 2271.086659980938
+    }
+  ],
+  "denoise_steps_ms": [
+    {
+      "step": 0,
+      "duration_ms": 1990.4155279509723
+    },
+    {
+      "step": 1,
+      "duration_ms": 2000.1928599085659
+    },
+    {
+      "step": 2,
+      "duration_ms": 1999.465751927346
+    },
+    {
+      "step": 3,
+      "duration_ms": 1998.0568559840322
+    }
+  ],
+  "memory_checkpoints": {
+    "before_forward": {
+      "allocated_mb": 44978.02,
+      "reserved_mb": 49834.0,
+      "peak_allocated_mb": 44978.02,
+      "peak_reserved_mb": 49834.0,
+      "peak_host_anon_mb": 33587.14
+    },
+    "after_forward": {
+      "allocated_mb": 46459.46,
+      "reserved_mb": 49834.0,
+      "peak_allocated_mb": 48865.15,
+      "peak_reserved_mb": 49834.0,
+      "peak_host_anon_mb": 33587.14
+    },
+    "load_peak": {
+      "allocated_mb": 44993.35,
+      "reserved_mb": 49834.0,
+      "peak_allocated_mb": 52294.26,
+      "peak_reserved_mb": 52486.0,
+      "peak_host_anon_mb": 33587.14
+    },
+    "runtime_peak": {
+      "allocated_mb": 44993.35,
+      "reserved_mb": 49834.0,
+      "peak_allocated_mb": 48879.05,
+      "peak_reserved_mb": 49834.0,
+      "peak_host_anon_mb": 33587.14
+    },
+    "warmup_peak": {
+      "allocated_mb": 44993.35,
+      "reserved_mb": 49834.0,
+      "peak_allocated_mb": 48865.15,
+      "peak_reserved_mb": 0.0,
+      "peak_host_anon_mb": 33587.14
+    }
+  },
+  "meta": {
+    "model": "./models/MiniMax-H3"
+  }
+}

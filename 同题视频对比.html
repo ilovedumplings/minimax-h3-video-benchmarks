@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同题视频对比 · MiniMax-H3</title>
+<style>
+:root { color-scheme:light; --ink:#18353a; --muted:#4b6568; --accent:#00685f; --line:#cfddda; --paper:#f4f7f4; --surface:white }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif }
+main { max-width:1600px; margin:auto; padding:20px clamp(14px,3.5vw,60px) 44px }
+nav,.bar,.filters,.switch,.buttons,.timeline { display:flex; align-items:center; flex-wrap:wrap }
+nav { justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:14px }
+nav b { letter-spacing:.015em }
+a { color:var(--accent); text-underline-offset:.22em }
+h1 { margin:22px 0 18px; font-size:clamp(30px,3.5vw,48px); line-height:1.15; letter-spacing:-.04em }
+.panel,article { border:1px solid var(--line); border-radius:12px; background:var(--surface) }
+.setup { padding:15px 18px }
+.filters { gap:14px 30px; justify-content:flex-start }
+.field { display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:0 }
+.field>label,.field>.field-name { font-weight:650; font-size:14px }
+.switch,.buttons { gap:5px }
+button,select { color:var(--ink); background:#fff; font:inherit; border:1px solid #aabab8; border-radius:7px; padding:5px 10px; min-height:35px; max-width:100%; cursor:pointer }
+button:hover,select:hover { border-color:var(--accent) }
+.switch button[aria-pressed="true"],#playVisible { background:var(--accent); color:white; border-color:var(--accent) }
+button:disabled,input:disabled { opacity:.55; cursor:default }
+:focus-visible { outline:3px solid #00897d; outline-offset:2px }
+#promptText { margin:13px 0 0; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:14px }
+.bar { justify-content:space-between; gap:8px 18px; margin:16px 0 12px; padding:10px 14px; position:sticky; top:0; z-index:2 }
+.bar h2 { font-size:17px; margin:0; white-space:nowrap }
+.bar h2 span { color:var(--muted); font-weight:500; font-size:14px; margin-left:7px }
+.order-note { margin:0; color:var(--muted); font-size:13px }
+.playback { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px }
+.playback button { font-size:14px }
+.timeline { gap:8px; flex-wrap:nowrap }
+#scrub { accent-color:var(--accent); width:clamp(90px,16vw,240px); cursor:pointer }
+#clock { font:12px ui-monospace,monospace; color:var(--muted); white-space:nowrap }
+#playStatus,#dataStatus { margin:5px 0; color:var(--muted); font-size:14px }
+[hidden] { display:none!important }
+#gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; align-items:start }
+article { min-width:0; overflow:hidden }
+.card-head { padding:13px 15px 10px; min-height:98px }
+.card-head h3 { font-size:17px; line-height:1.4; margin:0 0 5px; overflow-wrap:anywhere }
+.card-head p { margin:0; font-size:13px; color:var(--muted) }
+video { display:block; width:100%; aspect-ratio:16/9; background:#101819; object-fit:contain }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0; padding:11px 15px 7px; font-variant-numeric:tabular-nums }
+.metrics dt { font-size:12px; color:var(--muted) }
+.metrics dd { margin:1px 0 0; font-weight:680; font-size:clamp(15px,1.3vw,20px) }
+details { margin:3px 15px 0; padding:7px 0 10px; border-top:1px solid var(--line); font-size:13px }
+summary { cursor:pointer; color:var(--accent) }
+.details-text { margin:6px 0; color:var(--muted); overflow-wrap:anywhere }
+.links { display:flex; flex-wrap:wrap; gap:5px 14px }
+@media(max-width:1100px) { #gallery { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:650px) {
+ main { padding:12px 10px 28px } h1 { margin:16px 0 12px }
+ .setup { padding:12px } .filters { gap:10px 14px } .field { gap:5px } .field:first-child { flex-basis:100% }
+ .bar { position:static; padding:9px 10px } .playback { gap:8px } #scrub { width:100px }
+ #gallery { grid-template-columns:1fr; gap:12px } .card-head { min-height:0 } .card-head h3 { font-size:16px }
+}
+</style>
+</head>
+<body><main>
+<nav aria-label="报告导航"><b>MiniMax-H3</b><a href="index.html">返回正式版视频报告</a></nav>
+<h1>同题视频对比</h1>
+<section class="setup panel" aria-label="场景选择">
+<div class="filters">
+  <div class="field"><label for="promptSelect">提示词</label><select id="promptSelect"></select></div>
+  <div class="field"><span id="edgeLabel" class="field-name">分辨率</span><div class="switch" role="group" aria-labelledby="edgeLabel">
+    <button data-edge="512" aria-pressed="false">512p</button><button data-edge="768" aria-pressed="true">768p</button>
+  </div></div>
+  <div class="field"><span id="timeLabel" class="field-name">视频时长</span><div class="switch" role="group" aria-labelledby="timeLabel">
+    <button data-seconds="5" aria-pressed="true">5 秒</button><button data-seconds="15" aria-pressed="false">15 秒</button>
+  </div></div>
+</div>
+<p id="promptText"></p>
+</section>
+<div class="bar panel">
+  <div><h2>配置视频<span id="cardCount" aria-live="polite"></span></h2><p class="order-note">基线置顶，其余按本条流水线耗时升序</p></div>
+  <div class="playback" role="group" aria-label="同步查看">
+    <div class="buttons"><button id="playVisible">同步播放可见视频</button><button id="resetAll">回到起点</button></div>
+    <div class="timeline"><input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="同步时间轴，每步一帧"><output id="clock" for="scrub">0.00 秒</output></div>
+  </div>
+</div>
+<p id="playStatus" role="status" hidden></p><p id="dataStatus" role="status" hidden></p>
+<section id="gallery" aria-label="当前场景的全部配置视频"></section>
+<template id="cardTemplate">
+  <article>
+    <header class="card-head"><h3></h3><p class="parameters"></p></header>
+    <video controls playsinline preload="none"></video>
+    <dl class="metrics">
+      <div><dt>本条流水线</dt><dd data-metric="pipeline"></dd></div>
+      <div><dt>本条去噪</dt><dd data-metric="denoise"></dd></div>
+      <div><dt>配置流水线均值</dt><dd data-metric="mean"></dd></div>
+    </dl>
+    <details><summary>查看参数</summary><p class="details-text"></p><div class="links"><a class="config" target="_blank" rel="noopener">原始启动参数</a><a class="request" target="_blank" rel="noopener">本条请求参数</a></div></details>
+  </article>
+</template>
+<noscript>请启用 JavaScript 以按场景查看本地视频。</noscript>
+</main>
+<script src="data-v2.js"></script><script src="fa-zh-50.js"></script><script src="sub0qkv-zh4.js"></script>
+<script>
+(() => {
+  const button = document.getElementById('playVisible');
+  const reset = document.getElementById('resetAll');
+  const slider = document.getElementById('scrub');
+  const clock = document.getElementById('clock');
+  const status = document.getElementById('playStatus');
+  const fps = 24;
+  const visible = new Set();
+  const pendingSeek = new Map();
+  const originalMute = new Map();
+  let videos = [], observer, listeners, duration = 0, anchor = 0, since = 0;
+  let syncing = false, dragging = false, wasPlaying = false, frame = 0, lastCorrection = 0;
+  let generation = 0;
+
+  function position() {
+    return Math.min(duration, anchor + (syncing ? (performance.now() - since) / 1000 : 0));
+  }
+  function display(time) {
+    slider.value = Math.round(time * fps);
+    clock.textContent = time.toFixed(2) + ' / ' + duration.toFixed(2) + ' 秒';
+    slider.setAttribute('aria-valuetext', time.toFixed(2) + ' 秒');
+    button.textContent = syncing ? '同步暂停' : '同步播放可见视频';
+    button.setAttribute('aria-pressed', String(syncing));
+  }
+  function seek(v, time) {
+    if (v.readyState >= 1) {
+      pendingSeek.delete(v);
+      if (Math.abs(v.currentTime - time) > .002) v.currentTime = time;
+    } else {
+      pendingSeek.set(v, time);
+    }
+  }
+  function stop() {
+    anchor = position();
+    generation++;
+    syncing = false;
+    cancelAnimationFrame(frame);
+    for (const v of videos) {
+      v.pause();
+      if (originalMute.has(v)) v.muted = originalMute.get(v);
+    }
+    originalMute.clear();
+    display(anchor);
+  }
+  function join(v) {
+    if (!syncing || !visible.has(v)) return;
+    if (!originalMute.has(v)) originalMute.set(v, v.muted);
+    v.muted = true;
+    seek(v, position());
+    const run = generation;
+    v.play().catch(error => {
+      if (!syncing || run !== generation || !visible.has(v) || error.name === 'AbortError') return;
+      status.hidden = false;
+      status.textContent = '部分视频未能同步播放，可暂停后使用单片播放器查看。';
+    });
+  }
+  function tick(now) {
+    if (!syncing) return;
+    const time = position();
+    if (time >= duration) { stop(); return; }
+    if (now - lastCorrection >= 250) {
+      lastCorrection = now;
+      for (const v of visible) {
+        if (!v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime-time) > 2/fps) seek(v, time);
+      }
+    }
+    display(time);
+    frame = requestAnimationFrame(tick);
+  }
+  function start() {
+    if (!videos.length) return;
+    if (anchor >= duration - .5/fps) anchor = 0;
+    status.textContent = '';
+    status.hidden = true;
+    syncing = true;
+    since = performance.now();
+    generation++;
+    for (const v of videos) {
+      if (visible.has(v)) join(v);
+      else v.pause();
+    }
+    display(anchor);
+    frame = requestAnimationFrame(tick);
+  }
+  function seekScene(time) {
+    anchor = Math.max(0, Math.min(duration, time));
+    since = performance.now();
+    for (const v of videos) seek(v, anchor);
+    display(anchor);
+  }
+
+  button.addEventListener('click', () => { if (syncing) stop(); else start(); });
+  reset.addEventListener('click', () => { stop(); seekScene(0); });
+  slider.addEventListener('input', () => {
+    const time = Number(slider.value) / fps;
+    if (!dragging) { dragging = true; wasPlaying = syncing; stop(); }
+    seekScene(time);
+  });
+  slider.addEventListener('change', () => {
+    if (!dragging) return;
+    dragging = false;
+    if (wasPlaying && anchor < duration) start();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+
+  function updateViewport(entries) {
+    for (const {target: v, isIntersecting} of entries) {
+      if (isIntersecting) {
+        visible.add(v);
+        if (v.preload === 'none') v.preload = 'metadata';
+        if (syncing) join(v);
+      } else {
+        visible.delete(v);
+        v.pause();
+      }
+    }
+  }
+  window.galleryPlayback = {
+    setScene(elements, seconds) {
+      if (observer) observer.disconnect();
+      if (listeners) listeners.abort();
+      stop();
+      for (const v of videos) { v.removeAttribute('src'); v.load(); }
+      videos = Array.from(elements);
+      visible.clear();
+      pendingSeek.clear();
+      listeners = new AbortController();
+      duration = Number(seconds) || 0;
+      anchor = 0; dragging = false; wasPlaying = false;
+      slider.min = 0; slider.max = Math.round(duration * fps); slider.step = 1;
+      slider.disabled = reset.disabled = button.disabled = !videos.length;
+      display(0);
+      status.textContent = ''; status.hidden = true;
+      observer = new IntersectionObserver(updateViewport);
+      for (const v of videos) {
+        v.addEventListener('loadedmetadata', () => {
+          if (syncing && visible.has(v)) seek(v, position());
+          else if (pendingSeek.has(v)) seek(v, pendingSeek.get(v));
+        }, {signal:listeners.signal});
+        v.addEventListener('play', () => {
+          if (!syncing && !v.paused) {
+            for (const other of videos) if (other !== v && !other.paused) other.pause();
+          }
+        }, {signal:listeners.signal});
+        v.addEventListener('volumechange', () => {
+          if (syncing && !v.muted) v.muted = true;
+        }, {signal:listeners.signal});
+        observer.observe(v);
+      }
+    }
+  };
+})();
+
+</script>
+<script>
+(() => {
+  const prompts = [
+  {
+    "index": 1,
+    "category": "动漫",
+    "title": "云轨邮车",
+    "prompt": "手绘赛璐璐动画，清晨的云海车站，一辆薄荷绿邮车沿高架轨道驶过镜头，车窗里的信封随风翻动。镜头平稳侧移。音轨轻快，小铃只在车头经过时清脆响两下，车轮有节奏地掠过轨缝，风声随车远去而渐弱。"
+  },
+  {
+    "index": 2,
+    "category": "动漫",
+    "title": "雨巷纸鱼",
+    "prompt": "水彩动画的蓝紫色雨巷，屋檐滴水，一条折纸金鱼在小水洼间跳跃，镜头贴着水面跟随。细雨一直轻响，纸鱼腾身时传来纸张轻颤，每次落水都有一个清楚的小水花声，背景是稀疏柔和的八音盒音色。"
+  },
+  {
+    "index": 3,
+    "category": "人物",
+    "title": "排字工的手",
+    "prompt": "写实纪录片近景，一位老排字工在木窗旁拾起铅字，放进字盘，指腹轻轻推齐。侧光照亮金属边缘，镜头缓慢靠近。安静作坊里，铅字碰撞的细响与手指动作同步，远处传来模糊街声，只保留现场声。"
+  },
+  {
+    "index": 4,
+    "category": "人物",
+    "title": "排练室踢踏舞",
+    "prompt": "黑白摄影风格的排练室，一名踢踏舞者在木地板上做一小段交替脚跟、脚尖的步法。低机位固定，双脚始终同框。鞋底铁片落地发出轻重不同的节拍，夹着换步摩擦和自然呼吸，空房间带短促回声。"
+  },
+  {
+    "index": 5,
+    "category": "动物",
+    "title": "水獭翻石",
+    "prompt": "自然纪录片，溪畔一只水獭用前爪翻动浅水里的圆石，露出湿润的胡须，镜头在岸边跟焦。缓慢流水作底声，前爪拨水时细小的泼溅贴着动作，石块落回溪底传来低而闷的碰响。"
+  },
+  {
+    "index": 6,
+    "category": "动物",
+    "title": "啄木鸟敲树",
+    "prompt": "清晨林地，一只斑啄木鸟贴在树干上，短促地敲一串，停住侧头倾听。长焦机位稳定，树皮碎屑从喙下掉落。每次啄击都对应干脆的木质敲声，停顿时只剩远处细小鸟鸣和树叶沙沙声。"
+  },
+  {
+    "index": 7,
+    "category": "风景",
+    "title": "海蚀洞潮声",
+    "prompt": "写实海岸风景，镜头从海蚀洞阴影里看向晨光，潮水涌过黑色礁石，在前景散成白沫再退去。开阔的低频海浪随水面上升，泡沫退去时变成细密沙响，洞壁留着短短的天然回声。"
+  },
+  {
+    "index": 8,
+    "category": "风景",
+    "title": "风过高山草甸",
+    "prompt": "自然风光长镜头，低机位看高山草甸，一阵风从远坡吹来，草浪朝镜头推进，远处云影缓慢移过山脊。声音由远到近，草叶摩擦逐渐清晰，风过去后露出远处小溪的轻响。"
+  },
+  {
+    "index": 9,
+    "category": "武侠",
+    "title": "竹林收剑",
+    "prompt": "水墨武侠电影，一名青衣剑客在晨雾竹林中静立，缓缓收剑入鞘，一片竹叶掠过前景。镜头由腰间轻移到衣袖。竹林有风，衣袖轻响，剑身滑入时一声细长金属摩擦，护手触鞘口时清脆一扣，远处只留低低的箫音。"
+  },
+  {
+    "index": 10,
+    "category": "武侠",
+    "title": "细雨渡口",
+    "prompt": "写意武侠电影，戴斗笠的行客自青石渡口轻轻跃上停泊的木舟，船身一晃，水纹推开，镜头在岸边平稳跟随。细雨作底，双脚落在船板上是一声沉实的木响，船身摇动带出吱呀声与两侧拍水声，远处一记古琴泛音缓缓消散。"
+  }
+];
+  const launchParams = {
+  "sagefp8w2": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "subblock_sparse_attn",
+    "attention": "compute_mode=sage_fp8 · skip_first_steps=0 · sparsity=0.75",
+    "compile": "开",
+    "cache": "关闭"
+  },
+  "sol0": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "sol_attn",
+    "attention": "dense_steps=0 · dense_backend=sage_attn",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sol2": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "sol_attn",
+    "attention": "dense_steps=2 · dense_backend=sage_attn",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sol0qkv": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "sol_attn",
+    "attention": "dense_steps=0 · dense_backend=sage_attn",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sage": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "sage_attn",
+    "attention": "",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sub0": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "subblock_sparse_attn",
+    "attention": "compute_mode=bf16 · skip_first_steps=0",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sub2": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "subblock_sparse_attn",
+    "attention": "compute_mode=bf16 · skip_first_steps=2",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sub4": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "subblock_sparse_attn",
+    "attention": "compute_mode=bf16 · skip_first_steps=4",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "sub0qkv": {
+    "parallel": "TP1 × Ulysses8",
+    "backend": "subblock_sparse_attn",
+    "attention": "compute_mode=bf16 · skip_first_steps=0",
+    "compile": "开",
+    "cache": "默认"
+  },
+  "bf16": {
+    "parallel": "TP2 × Ulysses4",
+    "backend": "fa",
+    "attention": "",
+    "compile": "关",
+    "cache": "默认"
+  }
+};
+  const get = id => document.getElementById(id);
+  const gallery = get('gallery');
+  const promptSelect = get('promptSelect');
+  const replaced = new Set(['sub0qkv-4-512','sub0qkv-4']);
+  const original = (window.H3DATA?.cases || []).filter(c => c.launch !== 'bf16' && !replaced.has(c.id));
+  const measured = [...original, ...(window.H3FAZH?.cases || []), ...(window.H3SUBZH?.cases || [])];
+  const format = value => value.toFixed(3) + ' 秒';
+  let edge = 768;
+  let seconds = 5;
+
+  for (const p of prompts) promptSelect.add(new Option(p.category + ' · ' + p.title, p.index));
+
+  function compareResults(a,b) {
+    const baselineFirst = Number(b.config.launch === 'bf16') - Number(a.config.launch === 'bf16');
+    return baselineFirst || a.row.s - b.row.s || a.config.id.localeCompare(b.config.id);
+  }
+
+  function makeCard(c,row) {
+    const card = get('cardTemplate').content.firstElementChild.cloneNode(true);
+    const param = launchParams[c.launch];
+    card.dataset.case = c.id;
+    card.querySelector('h3').textContent = c.label;
+    card.querySelector('.parameters').textContent = [c.quant, param.parallel].filter((v,i) => i===0 || !c.label.includes(v)).join(' · ');
+    const video = card.querySelector('video');
+    video.setAttribute('src',row.video);
+    video.setAttribute('aria-label',c.label+' · '+c.edge+'p · '+c.seconds+' 秒');
+    const average = c.rows.reduce((sum,r) => sum+r.s,0)/c.rows.length;
+    card.querySelector('[data-metric="pipeline"]').textContent = format(row.s);
+    card.querySelector('[data-metric="denoise"]').textContent = format(row.d);
+    card.querySelector('[data-metric="mean"]').textContent = format(average);
+    card.querySelector('.details-text').textContent = [
+      param.backend,
+      param.attention,
+      'Torch Compile '+param.compile,
+      'Cache-DiT '+param.cache,
+      'seed='+c.request.seed,
+      'flow_shift='+c.request.flow_shift,
+      'audio_flow_shift='+c.request.audio_flow_shift
+    ].filter(Boolean).join(' · ');
+    card.querySelector('.config').href = new URL('../config.json',new URL(row.evidence,document.baseURI)).href;
+    card.querySelector('.request').href = new URL('request.json',new URL(row.evidence,location.href)).href;
+    return card;
+  }
+
+  function render() {
+    const p = prompts.find(x => x.index === Number(promptSelect.value));
+    get('promptText').textContent = p.prompt;
+    const cases = measured.filter(c => c.edge === edge && c.seconds === seconds && c.request?.seed === 42);
+    const matches = new Map();
+    for (const c of cases) {
+      const row = c.rows.find(r => r.i === p.index && r.p === p.prompt && r.video && Number.isFinite(r.s) && Number.isFinite(r.d));
+      if (row && launchParams[c.launch] && !matches.has(c.id)) matches.set(c.id, {config:c, row});
+    }
+    const results = Array.from(matches.values()).sort(compareResults);
+    gallery.replaceChildren(...results.map(({config,row}) => makeCard(config,row)));
+    const videos = Array.from(gallery.querySelectorAll('video'));
+    window.galleryPlayback.setScene(videos, results.length ? Math.min(...results.map(({row}) => row.dur)) : seconds);
+    get('cardCount').textContent = results.length+' 个配置';
+    const status = get('dataStatus');
+    status.hidden = results.length === 28;
+    status.textContent = status.hidden ? '' : '当前只找到 '+results.length+' 个匹配的配置，请检查本地报告的数据文件。';
+  }
+
+  function setupButtons(attribute, choose) {
+    const buttons = Array.from(document.querySelectorAll('[data-'+attribute+']'));
+    for (const button of buttons) button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      choose(Number(button.dataset[attribute]));
+      buttons.forEach(other => other.setAttribute('aria-pressed',String(other === button)));
+      render();
+    });
+  }
+  setupButtons('edge',value => {edge=value;});
+  setupButtons('seconds',value => {seconds=value;});
+  promptSelect.addEventListener('change',render);
+  render();
+})();
+</script></body></html>

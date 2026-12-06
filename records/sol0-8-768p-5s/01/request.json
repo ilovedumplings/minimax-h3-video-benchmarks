@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 5,
+  "target": {
+    "short_edge": 768,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 5
+  },
+  "num_inference_steps": 8,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 6.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "手绘赛璐璐动画，清晨的云海车站，一辆薄荷绿邮车沿高架轨道驶过镜头，车窗里的信封随风翻动。镜头平稳侧移。音轨轻快，小铃只在车头经过时清脆响两下，车轮有节奏地掠过轨缝，风声随车远去而渐弱。"
+}

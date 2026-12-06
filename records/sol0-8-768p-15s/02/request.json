@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 15,
+  "target": {
+    "short_edge": 768,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 15
+  },
+  "num_inference_steps": 8,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 6.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "水彩动画的蓝紫色雨巷，屋檐滴水，一条折纸金鱼在小水洼间跳跃，镜头贴着水面跟随。细雨一直轻响，纸鱼腾身时传来纸张轻颤，每次落水都有一个清楚的小水花声，背景是稀疏柔和的八音盒音色。"
+}

@@ -1,0 +1,117 @@
+{
+  "timestamp": "2026-12-04T13:12:21.747961+00:00",
+  "tag": "server_perf_dump",
+  "total_duration_ms": 13218.567101983353,
+  "steps": [
+    {
+      "name": "InputValidationStage",
+      "duration_ms": 0.03741402179002762
+    },
+    {
+      "name": "MiniMaxH3PartitionAdmissionStage",
+      "duration_ms": 0.027272850275039673
+    },
+    {
+      "name": "MiniMaxH3TextEncodingStage",
+      "duration_ms": 5.708558019250631
+    },
+    {
+      "name": "MiniMaxH3VisualEncodingStage",
+      "duration_ms": 0.0392179936170578
+    },
+    {
+      "name": "MiniMaxH3AudioEncodingStage",
+      "duration_ms": 0.024546869099140167
+    },
+    {
+      "name": "MiniMaxH3LatentPreparationStage",
+      "duration_ms": 18.55681580491364
+    },
+    {
+      "name": "MiniMaxH3TimestepPreparationStage",
+      "duration_ms": 0.20394288003444672
+    },
+    {
+      "name": "MiniMaxH3DenoisingStage",
+      "duration_ms": 10942.36271106638
+    },
+    {
+      "name": "MiniMaxH3DecodingStage",
+      "duration_ms": 2240.5422220472246
+    }
+  ],
+  "denoise_steps_ms": [
+    {
+      "step": 0,
+      "duration_ms": 1375.2071419730783
+    },
+    {
+      "step": 1,
+      "duration_ms": 1373.0067480355501
+    },
+    {
+      "step": 2,
+      "duration_ms": 1358.2510268315673
+    },
+    {
+      "step": 3,
+      "duration_ms": 1365.8371360506862
+    },
+    {
+      "step": 4,
+      "duration_ms": 1370.5457348842174
+    },
+    {
+      "step": 5,
+      "duration_ms": 1356.245586881414
+    },
+    {
+      "step": 6,
+      "duration_ms": 1360.9856539405882
+    },
+    {
+      "step": 7,
+      "duration_ms": 1371.3814618531615
+    }
+  ],
+  "memory_checkpoints": {
+    "before_forward": {
+      "allocated_mb": 41715.98,
+      "reserved_mb": 41816.0,
+      "peak_allocated_mb": 41715.98,
+      "peak_reserved_mb": 41816.0,
+      "peak_host_anon_mb": 27051.38
+    },
+    "after_forward": {
+      "allocated_mb": 43197.69,
+      "reserved_mb": 48718.0,
+      "peak_allocated_mb": 47943.02,
+      "peak_reserved_mb": 48718.0,
+      "peak_host_anon_mb": 27051.38
+    },
+    "load_peak": {
+      "allocated_mb": 41731.31,
+      "reserved_mb": 48718.0,
+      "peak_allocated_mb": 46943.01,
+      "peak_reserved_mb": 48296.0,
+      "peak_host_anon_mb": 27051.38
+    },
+    "runtime_peak": {
+      "allocated_mb": 41731.31,
+      "reserved_mb": 48718.0,
+      "peak_allocated_mb": 49507.68,
+      "peak_reserved_mb": 50758.0,
+      "peak_host_anon_mb": 27051.38
+    },
+    "warmup_peak": {
+      "allocated_mb": 41731.31,
+      "reserved_mb": 48718.0,
+      "peak_allocated_mb": 47943.02,
+      "peak_reserved_mb": 0.0,
+      "peak_host_anon_mb": 27051.38
+    }
+  },
+  "meta": {
+    "model": "./models/MiniMax-H3"
+  }
+}

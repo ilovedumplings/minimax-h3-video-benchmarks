@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 5,
+  "target": {
+    "short_edge": 768,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 5
+  },
+  "num_inference_steps": 50,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 12.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "写实海岸风景，镜头从海蚀洞阴影里看向晨光，潮水涌过黑色礁石，在前景散成白沫再退去。开阔的低频海浪随水面上升，泡沫退去时变成细密沙响，洞壁留着短短的天然回声。"
+}

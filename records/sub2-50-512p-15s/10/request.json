@@ -1,0 +1,17 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 15,
+  "target": {
+    "short_edge": 512,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 15
+  },
+  "num_inference_steps": 50,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 12.0,
+  "audio_flow_shift": 3.0,
+  "prompt": "写意武侠电影，戴斗笠的行客自青石渡口轻轻跃上停泊的木舟，船身一晃，水纹推开，镜头在岸边平稳跟随。细雨作底，双脚落在船板上是一声沉实的木响，船身摇动带出吱呀声与两侧拍水声，远处一记古琴泛音缓缓消散。"
+}

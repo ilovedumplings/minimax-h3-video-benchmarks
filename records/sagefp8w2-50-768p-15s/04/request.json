@@ -1,0 +1,20 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 15,
+  "target": {
+    "short_edge": 768,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 15
+  },
+  "num_inference_steps": 50,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 12.0,
+  "audio_flow_shift": 3.0,
+  "enhance_prompt": false,
+  "profile": false,
+  "enable_cache_dit": false,
+  "prompt": "黑白摄影风格的排练室，一名踢踏舞者在木地板上做一小段交替脚跟、脚尖的步法。低机位固定，双脚始终同框。鞋底铁片落地发出轻重不同的节拍，夹着换步摩擦和自然呼吸，空房间带短促回声。"
+}

@@ -1,0 +1,20 @@
+{
+  "model": "./models/MiniMax-H3",
+  "task": "t2va",
+  "conditions": [],
+  "seconds": 15,
+  "target": {
+    "short_edge": 512,
+    "aspect_ratio": "16:9",
+    "duration_seconds": 15
+  },
+  "num_inference_steps": 4,
+  "num_outputs_per_prompt": 1,
+  "seed": 42,
+  "flow_shift": 6.0,
+  "audio_flow_shift": 3.0,
+  "enhance_prompt": false,
+  "profile": false,
+  "enable_cache_dit": false,
+  "prompt": "清晨林地，一只斑啄木鸟贴在树干上，短促地敲一串，停住侧头倾听。长焦机位稳定，树皮碎屑从喙下掉落。每次啄击都对应干脆的木质敲声，停顿时只剩远处细小鸟鸣和树叶沙沙声。"
+}
